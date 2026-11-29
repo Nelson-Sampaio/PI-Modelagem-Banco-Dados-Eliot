@@ -91,7 +91,7 @@ As tabelas foram implementadas no Supabase (PostgreSQL) garantindo a integridade
 **6. Tabela de Configuração Fiscal (Relacionamento 1:1):**
 *Estrutura da tabela `configuracao_fiscal` no Table Editor.*
 
-![Tabela Config Fiscal](images/tabelaVendedor_Carterinha.png)
+![Tabela Config Fiscal](images/tabelaVendedor_Fiscais.png)
 
 **7. Tabela de Telefones do Seller (Atributo Multivalorado):**
 *Estrutura da tabela `telefone_seller` no Table Editor.*
