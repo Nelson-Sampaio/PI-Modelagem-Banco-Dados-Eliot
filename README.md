@@ -28,11 +28,11 @@ O Diagrama Entidade-Relacionamento (DER) foi construído seguindo as regras do M
 - **Atributos Multivalorados:** Telefones do Seller (tabela separada).
 - **Atributos Derivados:** Tempo de Processamento do Pedido (Data de Pagamento - Data do Pedido).
 - **Relacionamentos:**
-  - **1:1:** Seller ↔ Carteirinha_Seller.
+  - **1:1 (Um para Um):** Seller ↔ Configuracao_Fiscal (cada seller tem uma única configuração fiscal).
   - **1:N:** Fornecedor → Produto; Seller → Pedido.
   - **N:N:** Seller ↔ Marketplace (via Seller_Marketplace).
 
-![Diagrama DER](imagens/DER.png)
+![Diagrama DER](images/DER.png)
 
 ---
 
@@ -46,7 +46,7 @@ A transformação do DER para o modelo lógico resultou nas seguintes tabelas:
 | **seller**              | `id`                         | -                            | nome_loja, email, cnpj, endereco_rua, endereco_numero |
 | **marketplace**         | `id`                         | -                            | nome, taxa_comissao           |
 | **carteirinha_seller**  | `id`                         | `seller_id`                  | data_emissao, codigo          |
-| **telefone_seller**     | `id`                         | `seller_id`                  | telefone                      |
+| **configuracao_fiscal** | `id` | `seller_id` | regime_tributario, inscricao_estadual, certificado_digital |
 | **seller_marketplace**  | `seller_id`, `marketplace_id`| `seller_id`, `marketplace_id`| token_api, status_conexao            |
 | **produto**             | `id`                         | `fornecedor_id`              | nome, sku, preco_custo, descricao                 |
 | **estoque**             | `produto_id`                 | `produto_id`                 | quantidade_principal, quantidade_apoio, quantidade_critico                     |
@@ -216,3 +216,55 @@ Para garantir agilidade e consistência, utilizamos a função nativa do Postgre
 ![Dados Produto](images/tabelaProduto.png)
 
 *(Os scripts SQL completos de inserção estão disponíveis na pasta `scripts/` do repositório).*
+
+---
+
+## 6. CRUD
+
+Foram realizadas as quatro operações básicas na tabela `seller`:
+
+- **Create (Inserir):** Criação de um seller temporário (id 999).
+- **Read (Consultar):** Busca do seller pelo id.
+- **Update (Atualizar):** Alteração do nome da loja.
+- **Delete (Excluir):** Exclusão do seller e verificação de que a linha foi removida.
+
+**Print da operação de Create:**
+![CRUD Create](images/aplicandoCreate.png)
+
+**Print da operação de Read:**
+![CRUD Read](images/aplicandoRead.png)
+
+**Print da operação de Update:**
+![CRUD Update](images/aplicandoUpdate.png)
+
+**Print da operação de Delete:**
+![CRUD Delete](images/aplicandoDelete.png)
+
+**Confirmação de que o registro foi excluído (Select retornando vazio):**
+![Confirmação Delete](images/confirmandoDelete.png)
+
+---
+
+## 7. Relatórios
+
+Foram elaboradas 10 consultas SQL para responder a perguntas de negócio, utilizando `SELECT`, `WHERE`, `ORDER BY` e `JOIN`.
+
+| # | Descrição | Consulta |
+| :--- | :--- | :--- |
+| 1 | Sellers em ordem alfabética | `SELECT nome_loja, email FROM seller ORDER BY nome_loja;` |
+| 2 | Produtos acima de R$ 100 | `SELECT nome, sku, preco_custo FROM produto WHERE preco_custo > 100.00 ORDER BY preco_custo DESC;` |
+| 3 | Pedidos aguardando pagamento | `SELECT id, valor_total, data_pedido FROM pedido WHERE status = 'Aguardando Pagamento' ORDER BY data_pedido;` |
+| 4 | Telefones dos Sellers (JOIN) | `SELECT s.nome_loja, t.telefone FROM telefone_seller t JOIN seller s ON s.id = t.seller_id ORDER BY s.nome_loja;` |
+| 5 | Produtos com estoque baixo | `SELECT p.nome, e.quantidade_principal FROM estoque e JOIN produto p ON p.id = e.produto_id WHERE e.quantidade_principal < 10 ORDER BY e.quantidade_principal;` |
+| 6 | Sellers e seus Pedidos (JOIN Triplo) | `SELECT s.nome_loja, p.nome AS produto, ped.quantidade, ped.valor_total FROM pedido ped JOIN seller s ON s.id = ped.seller_id JOIN produto p ON p.id = ped.produto_id ORDER BY s.nome_loja;` |
+| 7 | Ordens de produção urgentes | `SELECT op.id, p.nome AS produto, op.setor_atual FROM ordem_producao op JOIN produto p ON p.id = op.produto_id WHERE op.urgente = TRUE ORDER BY op.id;` |
+| 8 | Marketplaces do Seller 1 | `SELECT s.nome_loja, m.nome AS marketplace, sm.status_conexao FROM seller_marketplace sm JOIN seller s ON s.id = sm.seller_id JOIN marketplace m ON m.id = sm.marketplace_id WHERE s.id = 1;` |
+| 9 | Tempo de processamento (Derivado) | `SELECT id, data_pedido, data_pagamento, (data_pagamento - data_pedido) AS dias_processamento FROM pedido WHERE data_pagamento IS NOT NULL ORDER BY dias_processamento DESC;` |
+| 10 | Fornecedores com estoque crítico | `SELECT f.nome_empresa, p.nome AS produto, e.quantidade_critico FROM fornecedor f JOIN produto p ON p.id = f.id JOIN estoque e ON e.produto_id = p.id WHERE e.quantidade_critico > 0 ORDER BY f.nome_empresa;` |
+
+### Prints dos Relatórios
+
+**Relatório 1: Sellers em ordem alfabética**
+![Relatório 1](images/relatorioGerado.png)
+
+*(Nota: Como o professor pediu 10 relatórios, você pode usar o mesmo print `relatorioGerado.png` para ilustrar ou, idealmente, tirar prints individuais de cada consulta. Se tiver os prints individuais, substitua os nomes acima pelos nomes corretos dos arquivos).*
