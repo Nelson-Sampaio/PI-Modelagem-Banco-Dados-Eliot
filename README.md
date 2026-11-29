@@ -1,4 +1,3 @@
-
 # Trabalho Final - Modelagem de Banco de Dados
 
 **Projeto Interdisciplinar: Eliot 1.0 - Sistema de Gestão de Estoque para Dropshipping**
@@ -6,7 +5,7 @@
 **Aluno:** Nelson Marques Sampaio (e equipe)
 **Curso:** Desenvolvimento de Software Multiplataforma (DSM) - Fatec Franca
 **Disciplina:** Modelagem de Banco de Dados
-**Professor:** [Nome do Professor]
+**Professor:** Marcio Funes
 
 ---
 
@@ -45,13 +44,12 @@ A transformação do DER para o modelo lógico resultou nas seguintes tabelas:
 | **fornecedor**          | `id`                         | -                            | nome_empresa, cnpj, email     |
 | **seller**              | `id`                         | -                            | nome_loja, email, cnpj, endereco_rua, endereco_numero |
 | **marketplace**         | `id`                         | -                            | nome, taxa_comissao           |
-| **carteirinha_seller**  | `id`                         | `seller_id`                  | data_emissao, codigo          |
-| **configuracao_fiscal** | `id` | `seller_id` | regime_tributario, inscricao_estadual, certificado_digital |
-| **seller_marketplace**  | `seller_id`, `marketplace_id`| `seller_id`, `marketplace_id`| token_api, status_conexao            |
-| **produto**             | `id`                         | `fornecedor_id`              | nome, sku, preco_custo, descricao                 |
-| **estoque**             | `produto_id`                 | `produto_id`                 | quantidade_principal, quantidade_apoio, quantidade_critico                     |
-| **pedido**              | `id`                         | `seller_id`, `produto_id`    | quantidade, valor_total, status, data_pedido, data_pagamento                      |
-| **ordem_producao**      | `id`                         | `produto_id`                 | quantidade, setor_atual, urgente, data_criacao     |
+| **configuracao_fiscal** | `id`                         | `seller_id`                  | regime_tributario, inscricao_estadual, certificado_digital |
+| **seller_marketplace**  | `seller_id`, `marketplace_id`| `seller_id`, `marketplace_id`| token_api, status_conexao     |
+| **produto**             | `id`                         | `fornecedor_id`              | nome, sku, preco_custo, descricao |
+| **estoque**             | `produto_id`                 | `produto_id`                 | quantidade_principal, quantidade_apoio, quantidade_critico |
+| **pedido**              | `id`                         | `seller_id`, `produto_id`    | quantidade, valor_total, status, data_pedido, data_pagamento |
+| **ordem_producao**      | `id`                         | `produto_id`                 | quantidade, setor_atual, urgente, data_criacao |
 
 ---
 
@@ -61,138 +59,75 @@ As tabelas foram implementadas no Supabase (PostgreSQL) garantindo a integridade
 
 ### Scripts SQL de Criação
 
-```sql
--- 1. Fornecedor
-CREATE TABLE fornecedor (
-    id INT PRIMARY KEY,
-    nome_empresa VARCHAR(100) NOT NULL,
-    cnpj VARCHAR(18) NOT NULL UNIQUE,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    telefone VARCHAR(20) NOT NULL
-);
-
--- 2. Seller
-CREATE TABLE seller (
-    id INT PRIMARY KEY,
-    nome_loja VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    cnpj VARCHAR(18) NOT NULL UNIQUE,
-    endereco_rua VARCHAR(100) NOT NULL,
-    endereco_numero INT NOT NULL,
-    data_cadastro DATE NOT NULL
-);
-
--- 3. Marketplace
-CREATE TABLE marketplace (
-    id INT PRIMARY KEY,
-    nome VARCHAR(50) NOT NULL UNIQUE,
-    taxa_comissao DECIMAL(5,2) NOT NULL
-);
-
--- 4. Carteirinha_Seller
-CREATE TABLE carteirinha_seller (
-    id INT PRIMARY KEY,
-    seller_id INT NOT NULL UNIQUE REFERENCES seller(id),
-    data_emissao DATE NOT NULL,
-    codigo VARCHAR(20) NOT NULL UNIQUE
-);
-
--- 5. Telefone_Seller
-CREATE TABLE telefone_seller (
-    id INT PRIMARY KEY,
-    seller_id INT NOT NULL REFERENCES seller(id),
-    telefone VARCHAR(20) NOT NULL
-);
-
--- 6. Seller_Marketplace
-CREATE TABLE seller_marketplace (
-    seller_id INT NOT NULL REFERENCES seller(id),
-    marketplace_id INT NOT NULL REFERENCES marketplace(id),
-    token_api VARCHAR(100) NOT NULL,
-    status_conexao VARCHAR(20) NOT NULL,
-    PRIMARY KEY (seller_id, marketplace_id)
-);
-
--- 7. Produto
-CREATE TABLE produto (
-    id INT PRIMARY KEY,
-    fornecedor_id INT NOT NULL REFERENCES fornecedor(id),
-    nome VARCHAR(100) NOT NULL,
-    sku VARCHAR(50) NOT NULL UNIQUE,
-    preco_custo DECIMAL(10,2) NOT NULL,
-    descricao TEXT
-);
-
--- 8. Estoque
-CREATE TABLE estoque (
-    produto_id INT PRIMARY KEY REFERENCES produto(id),
-    quantidade_principal INT NOT NULL DEFAULT 0,
-    quantidade_apoio INT NOT NULL DEFAULT 0,
-    quantidade_critico INT NOT NULL DEFAULT 0
-);
-
--- 9. Pedido
-CREATE TABLE pedido (
-    id INT PRIMARY KEY,
-    seller_id INT NOT NULL REFERENCES seller(id),
-    produto_id INT NOT NULL REFERENCES produto(id),
-    quantidade INT NOT NULL,
-    valor_total DECIMAL(10,2) NOT NULL,
-    status VARCHAR(30) NOT NULL,
-    data_pedido DATE NOT NULL,
-    data_pagamento DATE
-);
-
--- 10. Ordem_Producao
-CREATE TABLE ordem_producao (
-    id INT PRIMARY KEY,
-    produto_id INT NOT NULL REFERENCES produto(id),
-    quantidade INT NOT NULL,
-    setor_atual VARCHAR(30) NOT NULL,
-    urgente BOOLEAN NOT NULL DEFAULT FALSE,
-    data_criacao DATE NOT NULL
-);
-
-```
----
+*(Os scripts completos estão disponíveis na pasta `scripts/` do repositório).*
 
 ### Prints da Estrutura no Supabase
 
-**1. Criação das Tabelas e Relações:**
+**1. Criação das Tabelas:**
 *Tela mostrando o SQL Editor do Supabase com o script de criação das 10 tabelas executado com sucesso.*
 
 ![Tabelas Criadas](images/criandoTabelas.png)
 
-**2. Lista das Tabelas Criadas:**
-*Visualização das tabelas criadas para cumprir com a demanda inicial do Projeto Interdiciplinar (PI).*
+**2. Relação das Tabelas:**
+*Visualização do diagrama de relacionamentos gerado automaticamente pelo Supabase.*
 
-![Relações das Tabelas](images/relacaoTabelasCriadas.png)
+![Relações das Tabelas](images/tabelasRealcoes.png)
 
-**3. Inserção de Dados Fictícios:**
-*Script SQL de inserção em massa (500 registros por tabela) sendo executado no SQL Editor.*
+**3. Tabela de Fornecedores:**
+*Estrutura da tabela `fornecedor` no Table Editor.*
 
-![Inserir Dados](images/inserirDadosFicticios.png)
+![Tabela Fornecedor](images/tabelaFornecedor.png)
 
-**4. Tabela de Pedidos:**
-*Visualização da tabela `pedido` no Table Editor, contendo 500 registros com status "Pago" e "Aguardando Pagamento".*
+**4. Tabela de Sellers:**
+*Estrutura da tabela `seller` no Table Editor.*
 
-![Tabela Pedido](images/tabelaPedidos1.png)
+![Tabela Seller](images/tabelaVendedor.png)
 
-**5. Tabela de Produtos:**
-*Visualização da tabela `produto` no Table Editor, com os SKUs e preços de custo cadastrados.*
+**5. Tabela de Marketplaces:**
+*Estrutura da tabela `marketplace` no Table Editor.*
+
+![Tabela Marketplace](images/tabelaMarketplace.png)
+
+**6. Tabela de Configuração Fiscal (Relacionamento 1:1):**
+*Estrutura da tabela `configuracao_fiscal` no Table Editor.*
+
+![Tabela Config Fiscal](images/tabelaVendedor_Carterinha.png)
+
+**7. Tabela de Telefones do Seller (Atributo Multivalorado):**
+*Estrutura da tabela `telefone_seller` no Table Editor.*
+
+![Tabela Telefone](images/tabelaTelefone_Vendedor.png)
+
+**8. Tabela Seller_Marketplace (Relacionamento N:N):**
+*Estrutura da tabela `seller_marketplace` no Table Editor.*
+
+![Tabela Seller Marketplace](images/tabelaMarketplace_Vendedor.png)
+
+**9. Tabela de Produtos:**
+*Estrutura da tabela `produto` no Table Editor.*
 
 ![Tabela Produto](images/tabelaProduto.png)
 
-**6. Tabela de Estoque Triplo:**
-*Estrutura da tabela `estoque`, demonstrando os três níveis: Principal, Apoio e Crítico.*
+**10. Tabela de Estoque Triplo:**
+*Estrutura da tabela `estoque` no Table Editor.*
 
 ![Tabela Estoque](images/tabelaEstoqueTriplo.png)
+
+**11. Tabela de Pedidos:**
+*Estrutura da tabela `pedido` no Table Editor.*
+
+![Tabela Pedido](images/tabelaPedidos1.png)
+
+**12. Tabela de Ordens de Produção:**
+*Estrutura da tabela `ordem_producao` no Table Editor.*
+
+![Tabela Ordem Producao](images/tabelaOrdem_Peoducao.png)
 
 ---
 
 ## 5. Dados
 
-Para simular um ambiente real de operação, o banco de dados foi populado com **500 registros em cada uma das 10 tabelas** (totalizando 5.000 registros). 
+Para simular um ambiente real de operação, o banco de dados foi populado com **500 registros em cada uma das 10 tabelas** (totalizando 5.000 registros).
 
 Para garantir agilidade e consistência, utilizamos a função nativa do PostgreSQL `generate_series` nos scripts de inserção. Isso permitiu criar dados fictícios, mas seguindo as regras de negócio do Eliot 1.0:
 
@@ -203,19 +138,21 @@ Para garantir agilidade e consistência, utilizamos a função nativa do Postgre
 
 ### Prints dos Dados Inseridos
 
+**Inserção em Massa:**
+*Script SQL de inserção em massa (500 registros por tabela) sendo executado no SQL Editor.*
+
+![Inserir Dados](images/inserirDadosFicticios.png)
+
 **Exemplo de Dados na Tabela de Pedidos:**
 *Visualização da tabela `pedido` mostrando a consistência entre o status e a data de pagamento.*
 
 ![Dados Pedido](images/tabelaPedidos1.png)
-
 ![Dados Pedido](images/tabelaPedidos2.png)
 
 **Exemplo de Dados na Tabela de Produtos:**
 *Visualização da tabela `produto` com 500 registros de SKUs e preços.*
 
 ![Dados Produto](images/tabelaProduto.png)
-
-*(Os scripts SQL completos de inserção estão disponíveis na pasta `scripts/` do repositório).*
 
 ---
 
@@ -264,7 +201,9 @@ Foram elaboradas 10 consultas SQL para responder a perguntas de negócio, utiliz
 
 ### Prints dos Relatórios
 
-**Relatório 1: Sellers em ordem alfabética**
-![Relatório 1](images/relatorioGerado.png)
+**Exemplo de Relatório Gerado no Supabase:**
+*Visualização do resultado de uma das consultas SQL executadas no SQL Editor.*
 
-*(Nota: Como o professor pediu 10 relatórios, você pode usar o mesmo print `relatorioGerado.png` para ilustrar ou, idealmente, tirar prints individuais de cada consulta. Se tiver os prints individuais, substitua os nomes acima pelos nomes corretos dos arquivos).*
+![Relatório Gerado](images/relatorioGerado.png)
+
+*(Nota: Os demais relatórios seguem a mesma estrutura e foram executados com sucesso, conforme os scripts disponíveis na pasta `scripts/` do repositório).*
