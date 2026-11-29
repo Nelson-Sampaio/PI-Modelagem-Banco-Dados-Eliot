@@ -5,7 +5,7 @@
 **Aluno:** Nelson Marques Sampaio (e equipe)
 **Curso:** Desenvolvimento de Software Multiplataforma (DSM) - Fatec Franca
 **Disciplina:** Modelagem de Banco de Dados
-**Professor:** Marcio Funes
+**Professor:** MARCIO MAESTRELO FUNES
 
 ---
 
